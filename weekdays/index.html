@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="星期認讀">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>星期認讀：七天的神話</title>
+<style>
+/* 版面沿用 wonder3-time：單欄卡片、iPad 大按鈕；答錯用柔和琥珀色，不用紅色；不載入任何外部資源 */
+:root{
+  --bg:#e8f1f7; --surface:#ffffff; --surface-2:#f2f7fb; --ink:#1d2b3a; --muted:#5b6b7c; --line:#cdd9e3;
+  --accent:#f5b62e; --accent-ink:#3a2a00; --tens:#11857a; --plum:#7a58b0;
+  --good:#1f8a4c; --good-bg:#e1f4e8; --soft:#a8650a; --soft-bg:#fff4dc; --hint:#2f6db3; --hint-bg:#e6f0fb;
+  --display:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",sans-serif;
+  --body:"Avenir Next","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#13202c; --surface:#1c2c3b; --surface-2:#233647; --ink:#eaf2f8; --muted:#a3b4c4; --line:#34495c;
+  --accent:#f5b62e; --accent-ink:#2a1e00; --tens:#4cc7b9; --plum:#b79bea;
+  --good:#5fd08f; --good-bg:#183b29; --soft:#f2b35c; --soft-bg:#3b2e17; --hint:#8cbcf2; --hint-bg:#1d3149; color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:16px 40px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:26px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.navbtn{padding:10px 16px;border-radius:999px;background:var(--surface);border:2px solid var(--line);font-weight:700;font-size:16px;min-height:48px}
+.navbtn[aria-current="true"]{border-color:var(--ink)}
+.card{background:var(--surface);border-radius:24px;padding:24px;border:2px solid var(--line)}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center}
+
+/* 插圖：一律純白底 */
+.art{background:#fff;border-radius:20px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+.art svg{width:100%;height:100%;display:block}
+.art.lg{width:min(220px,60vw);aspect-ratio:1}
+.art.md{width:120px;aspect-ratio:1}
+.art.sm{width:84px;aspect-ratio:1;flex:none}
+
+/* 故事卡 */
+.daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.daycard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border-radius:22px;background:var(--surface-2);
+  border:3px solid transparent;text-align:center;transition:border-color .2s, transform .2s}
+.daycard .art{width:100%;max-width:170px;aspect-ratio:1}
+.daycard .en{font-family:var(--display);font-size:32px;font-weight:600;line-height:1.1}
+.daycard .zh{font-size:18px;font-weight:700;color:var(--muted)}
+.daycard .src{font-size:16px}
+.daycard .snd{font-size:15px;color:var(--muted)}
+.daycard.now{border-color:var(--accent);transform:scale(1.03)}
+.daycard.today{border-color:var(--tens)}
+.todayline{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.todayline .en{font-family:var(--display);font-size:clamp(34px,7vw,48px);font-weight:600}
+
+/* 首頁練習 */
+.mode{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.mode:first-of-type{border-top:0;padding-top:4px}
+.mode h3{font-size:22px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:var(--surface-2)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.fix{background:var(--good-bg);border-color:var(--good)}
+.dot.no{background:var(--soft);border-color:var(--soft)}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:20px;
+  background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:600;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.big[disabled]{opacity:.45;box-shadow:none}
+.big.teal{background:var(--tens);color:#fff}
+.big.plum{background:var(--plum);color:#fff}
+.big.blue{background:var(--hint);color:#fff}
+.ghost{min-height:56px;padding:0 22px;border-radius:16px;border:2px solid var(--line);background:var(--surface);font-weight:700}
+.speak{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:var(--surface-2);border:2px solid var(--line);font-weight:700}
+.speak svg{width:24px;height:24px}
+
+/* 題目 */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress{flex:1;height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:2px solid var(--line)}
+.progress>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qtype{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.stars{color:var(--accent);font-size:22px;letter-spacing:2px;min-width:1ch}
+.qbody{display:flex;flex-direction:column;gap:18px;margin-top:16px}
+.prompt{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px 0 4px}
+.zhbig{font-family:var(--display);font-size:clamp(34px,8vw,52px);font-weight:600;line-height:1.2}
+.enbig{font-family:var(--display);font-size:clamp(44px,10vw,72px);font-weight:600;line-height:1.1;letter-spacing:.02em}
+.ask{font-size:20px;font-weight:700}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.options{grid-template-columns:1fr}}
+.opt{min-height:76px;padding:10px 16px;border-radius:18px;background:var(--surface);border:3px solid var(--line);font-family:var(--display);font-size:28px;font-weight:500;text-align:center}
+.opt:active{border-color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--soft);background:var(--soft-bg)}
+.hintcard{border-radius:18px;padding:14px 18px;background:var(--hint-bg);border:3px solid var(--hint);display:flex;gap:14px;align-items:center}
+.hintcard b{color:var(--hint);font-family:var(--display);font-size:22px}
+.hintcard .txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nudge{border-radius:18px;padding:16px;background:var(--hint-bg);color:var(--ink);text-align:center;font-family:var(--display);font-size:24px;border:3px solid var(--hint)}
+.feedback{border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.feedback.ok{background:var(--good-bg);border:3px solid var(--good)}
+.feedback.no{background:var(--soft-bg);border:3px solid var(--soft)}
+.feedback h3{font-size:26px}
+.fbline{display:flex;gap:14px;align-items:center}
+.fb-answer{font-family:var(--display);font-size:30px;font-weight:600}
+.starline{font-family:var(--display);font-size:22px;color:var(--accent-ink);background:var(--accent);border-radius:12px;padding:6px 12px;align-self:flex-start}
+.parentbox{border-radius:18px;padding:14px;border:3px dashed var(--line);background:var(--surface-2);text-align:center}
+
+/* 錯題 */
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.open{background:var(--soft-bg);color:var(--soft)}
+.pill.fixed{background:var(--good-bg);color:var(--good)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.toggle input{width:30px;height:30px;accent-color:var(--tens);flex:none}
+.confirm{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;border-radius:14px;background:var(--soft-bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.01)}100%{transform:scale(1)}}
+
+/* 列印字卡：只印七張卡 */
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .top,.noprint,#practice,#quiz,#result,#errors,#settings{display:none!important}
+  #learn{border:0;padding:0}
+  .daygrid{grid-template-columns:repeat(2,1fr);gap:10mm}
+  .daycard{background:#fff;border:1px solid #999;break-inside:avoid;padding:6mm}
+  .daycard .src,.daycard .snd,.daycard .zh{display:none}
+  .daycard .en{font-size:40px;color:#000}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>星期認讀</h1>
+    <nav class="nav">
+      <button class="navbtn" id="nav-learn" aria-current="true">故事卡</button>
+      <button class="navbtn" id="nav-practice">練習</button>
+      <button class="navbtn" id="nav-errors">錯題</button>
+      <button class="navbtn" id="nav-settings">設定</button>
+    </nav>
+  </header>
+
+  <!-- 故事卡 -->
+  <section id="learn" class="card">
+    <div class="noprint">
+      <div class="todayline" id="today-line"></div>
+      <p class="small muted" style="margin:10px 0 0">每一天都有一個來源：太陽、月亮、北歐神話裡的神，還有土星。點卡片聽發音。</p>
+      <div class="row" style="margin-top:14px">
+        <button class="big teal" id="play-all" type="button">從 Sunday 念到 Saturday</button>
+        <button class="ghost" id="print-cards" type="button">列印字卡</button>
+      </div>
+    </div>
+    <div class="daygrid" id="day-grid"></div>
+  </section>
+
+  <!-- 練習首頁 -->
+  <section id="practice" class="card" hidden>
+    <h2>今天的練習</h2>
+    <p class="small muted" style="margin:6px 0 10px">每種練習一回 5 題。只要認得、念得出來，不用寫。</p>
+    <div id="modes"></div>
+  </section>
+
+  <!-- 題目 -->
+  <section id="quiz" class="card" hidden>
+    <div class="qhead">
+      <span class="qtype" id="q-type"></span>
+      <div class="progress" aria-hidden="true"><i id="q-bar"></i></div>
+      <span class="stars" id="q-stars" aria-label="星星"></span>
+      <span class="small muted" id="q-count"></span>
+    </div>
+    <div id="q-body" class="qbody"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="card" hidden>
+    <h2 id="r-title"></h2>
+    <p class="muted" id="r-sub"></p>
+    <div class="dots" id="r-dots"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="big" id="r-home">回練習</button>
+      <button class="ghost" id="r-again">再練一回</button>
+    </div>
+  </section>
+
+  <!-- 錯題 -->
+  <section id="errors" class="card" hidden>
+    <h2>錯題紀錄</h2>
+    <p class="small muted">第一次答錯的題目會記下來，下一回會再出現。答對就標成「已訂正」。紀錄存在這台 iPad 上。</p>
+    <div class="tablewrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>練習</th><th>題目</th><th>第一次的答案</th><th>正確答案</th><th>錯幾次</th><th>狀態</th></tr></thead>
+        <tbody id="e-body"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="e-empty" hidden>目前沒有錯題。</p>
+    <div style="margin-top:16px" id="e-clear-zone"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="settings" class="card" hidden>
+    <h2>家長設定</h2>
+    <label class="toggle" for="s-rate">
+      <span><b>放慢朗讀速度</b><br><span class="small muted">英文發音講慢一點</span></span>
+      <input type="checkbox" id="s-rate" checked>
+    </label>
+    <label class="toggle" for="s-sound">
+      <span><b>提示裡顯示中文諧音</b><br><span class="small muted">答錯第一次時，提示加上「森、門、推…」</span></span>
+      <input type="checkbox" id="s-sound" checked>
+    </label>
+    <div class="row" style="margin-top:16px">
+      <button class="ghost" id="s-test">試聽發音</button>
+      <button class="ghost" id="s-reset-day">重設今天的進度</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===================== 設定（之後要調整改這裡） ===================== */
+const ROUND = 5;          // 每回題數
+const TOO_FAST = 2000;    // 少於這個毫秒數就按，視為亂按、不算分
+const MAX_REVIEW = 2;     // 每回最多放幾題之前的錯題
+// localStorage 前綴 kid2_wk_：和哥哥 11 月複習頁（kid2_nov_）分開
+const KEY = {day:'kid2_wk_day', errors:'kid2_wk_errors', settings:'kid2_wk_settings'};
+
+/* ===================== 插圖（極簡向量、純白底） ===================== */
+const ART = {
+  sun:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <g stroke="#F5B62E" stroke-width="6" stroke-linecap="round">
+      <line x1="60" y1="14" x2="60" y2="26"/><line x1="60" y1="94" x2="60" y2="106"/>
+      <line x1="14" y1="60" x2="26" y2="60"/><line x1="94" y1="60" x2="106" y2="60"/>
+      <line x1="27" y1="27" x2="36" y2="36"/><line x1="84" y1="84" x2="93" y2="93"/>
+      <line x1="93" y1="27" x2="84" y2="36"/><line x1="36" y1="84" x2="27" y2="93"/></g>
+    <circle cx="60" cy="60" r="22" fill="#F5B62E"/></svg>`,
+  moon:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <circle cx="56" cy="60" r="32" fill="#8FA8D8"/><circle cx="72" cy="48" r="28" fill="#fff"/>
+    <path d="M90 74l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#F5B62E"/></svg>`,
+  tiw:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <line x1="22" y1="104" x2="96" y2="22" stroke="#7C8A99" stroke-width="5" stroke-linecap="round"/>
+    <path d="M96 22l8-10-2 13z" fill="#7C8A99"/>
+    <circle cx="58" cy="64" r="32" fill="#F2B8A0"/>
+    <circle cx="58" cy="64" r="24" fill="none" stroke="#D98E70" stroke-width="4"/>
+    <circle cx="58" cy="64" r="8" fill="#D98E70"/></svg>`,
+  woden:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <line x1="16" y1="92" x2="104" y2="92" stroke="#B98A5A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 70 L14 62 L28 82 Z" fill="#5A4E7A"/>
+    <ellipse cx="52" cy="70" rx="26" ry="16" fill="#5A4E7A"/>
+    <circle cx="78" cy="50" r="13" fill="#5A4E7A"/>
+    <path d="M89 47 L104 52 L89 56 Z" fill="#F5B62E"/>
+    <circle cx="81" cy="47" r="3" fill="#fff"/>
+    <path d="M40 62 Q54 54 66 64" fill="none" stroke="#8C80B0" stroke-width="4" stroke-linecap="round"/>
+    <line x1="48" y1="85" x2="46" y2="92" stroke="#5A4E7A" stroke-width="3" stroke-linecap="round"/>
+    <line x1="58" y1="85" x2="58" y2="92" stroke="#5A4E7A" stroke-width="3" stroke-linecap="round"/></svg>`,
+  thor:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <rect x="53" y="52" width="12" height="50" rx="4" fill="#B98A5A"/>
+    <rect x="28" y="26" width="62" height="30" rx="6" fill="#7C8A99"/>
+    <rect x="28" y="26" width="62" height="8" rx="4" fill="#9AA7B4"/>
+    <path d="M98 58 L86 80 L95 80 L88 102 L108 74 L98 74 L104 58 Z" fill="#F5B62E"/></svg>`,
+  frigg:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <path d="M18 60 L60 24 L102 60 Z" fill="#E88FB0"/>
+    <rect x="30" y="58" width="60" height="44" rx="4" fill="#F7D3E0"/>
+    <path d="M60 92 C46 82 42 76 42 70 C42 64 47 61 51 61 C55 61 58 64 60 67 C62 64 65 61 69 61 C73 61 78 64 78 70 C78 76 74 82 60 92 Z" fill="#E06C96"/></svg>`,
+  saturn:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#fff"/>
+    <g transform="rotate(-18 60 60)">
+      <ellipse cx="60" cy="60" rx="48" ry="13" fill="none" stroke="#B58E4A" stroke-width="5"/>
+      <circle cx="60" cy="60" r="25" fill="#D9B97A"/>
+      <path d="M12 60 A48 13 0 0 0 108 60" fill="none" stroke="#B58E4A" stroke-width="5"/>
+      <path d="M40 52 Q60 47 80 52" fill="none" stroke="#C9A462" stroke-width="3" stroke-linecap="round"/>
+    </g></svg>`
+};
+
+/* ===================== 內容 ===================== */
+// tip：第一次答錯時的提示；sound：中文諧音
+const DAYS = [
+  {en:'Sunday',    zh:'星期日', src:'太陽 Sun',                   art:'sun',    sound:'森',   tip:'太陽 <b>Sun</b> → 開頭是 <b>Sun</b>'},
+  {en:'Monday',    zh:'星期一', src:'月亮 Moon',                  art:'moon',   sound:'門',   tip:'月亮 <b>Moon</b> → 開頭是 <b>Mon</b>'},
+  {en:'Tuesday',   zh:'星期二', src:'北歐戰神 Tiw（提瓦）',       art:'tiw',    sound:'推',   tip:'戰神提瓦 <b>Tiw</b> → 開頭是 <b>T-u</b>（不是 T-h）'},
+  {en:'Wednesday', zh:'星期三', src:'北歐主神 Woden（奧丁）',     art:'woden',  sound:'溫的', tip:'奧丁 <b>Woden</b> → 開頭是 <b>W</b>，七個字裡最長的那個'},
+  {en:'Thursday',  zh:'星期四', src:'北歐雷神 Thor（索爾）',      art:'thor',   sound:'瑟斯', tip:'雷神索爾 <b>Thor</b> → 開頭是 <b>T-h</b>'},
+  {en:'Friday',    zh:'星期五', src:'北歐女神 Frigg',             art:'frigg',  sound:'福來', tip:'女神 <b>Frigg</b> → 開頭是 <b>Fr</b>'},
+  {en:'Saturday',  zh:'星期六', src:'土星 Saturn',                art:'saturn', sound:'撒',   tip:'土星 <b>Saturn</b> → 開頭是 <b>Sat</b>（不是 Sun）'}
+];
+// 容易混淆的字，出選項時優先放進來
+const CONFUSE = {0:[6],1:[5],2:[4],3:[2,4],4:[2],5:[1],6:[0]};
+
+const MODES = {
+  pic:   {name:'看圖選字', desc:'看插圖和中文，選出正確的英文字', color:'big'},
+  read:  {name:'看字選星期', desc:'看英文字，選出是星期幾', color:'big teal'},
+  listen:{name:'聽音選字', desc:'聽發音，選出正確的英文字', color:'big blue'},
+  aloud: {name:'大聲念', desc:'看字念出來，請家長按「念對了」或「還不會」', color:'big plum'}
+};
+const MODE_KEYS = Object.keys(MODES);
+
+/* ===================== 儲存 ===================== */
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
+let settings = Object.assign({slow:true, sound:true}, store.get(KEY.settings, {}));
+let errors = store.get(KEY.errors, []);
+const newDay = () => ({date:todayKey(), prog:Object.fromEntries(MODE_KEYS.map(m=>[m,[]]))});
+let day = store.get(KEY.day, null);
+if(!day || day.date!==todayKey() || !day.prog) day = newDay();
+MODE_KEYS.forEach(m=>{ if(!Array.isArray(day.prog[m])) day.prog[m]=[]; });
+const saveDay = () => store.set(KEY.day, day);
+const saveErrors = () => store.set(KEY.errors, errors);
+const saveSettings = () => store.set(KEY.settings, settings);
+
+/* ===================== 發音 ===================== */
+let voice=null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  voice = vs.find(v=>/Samantha/i.test(v.name)) || vs.find(v=>/Google US/i.test(v.name)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function utter(text, rate){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; if(voice) u.voice=voice; u.rate = rate || (settings.slow ? 0.75 : 0.95);
+  return u;
+}
+function speak(text, rate){
+  if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); speechSynthesis.speak(utter(text, rate)); }catch(e){}
+}
+
+/* ===================== 小工具 ===================== */
+const $ = id => document.getElementById(id);
+let RNG = Math.random;
+function seeded(s){ return ()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function el(tag, attrs={}, html=''){ const e=document.createElement(tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(html) e.innerHTML=html; return e; }
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+function speakBtn(text,label='聽發音'){ const b=el('button',{class:'speak',type:'button'},SPEAKER+label); b.onclick=()=>speak(text); return b; }
+function artBox(d, size){ return el('div',{class:'art '+size}, ART[d.art]); }
+
+/* ===================== 故事卡 ===================== */
+function renderLearn(){
+  const t=DAYS[new Date().getDay()];
+  const line=$('today-line'); line.innerHTML='';
+  line.appendChild(artBox(t,'sm'));
+  const box=el('div',{},`<div class="small muted">今天是 ${t.zh}</div><div class="en">Today is ${t.en}.</div>`);
+  line.appendChild(box);
+  line.appendChild(speakBtn(`Today is ${t.en}.`,'念給我聽'));
+
+  const grid=$('day-grid'); grid.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const c=el('button',{class:'daycard'+(i===new Date().getDay()?' today':''),type:'button','aria-label':d.en});
+    c.appendChild(artBox(d,''));
+    c.insertAdjacentHTML('beforeend',`<div class="en">${d.en}</div><div class="zh">${d.zh}</div><div class="src">${d.src}</div><div class="snd">諧音：${d.sound}</div>`);
+    c.onclick=()=>{ highlight(i); speak(d.en); };
+    grid.appendChild(c);
+  });
+}
+function highlight(i){ [...$('day-grid').children].forEach((c,k)=>c.classList.toggle('now',k===i)); }
+let playing=false;
+function playAll(){
+  if(playing) return; playing=true;
+  let i=0;
+  const step=()=>{
+    if(i>=DAYS.length || $('learn').hidden){ highlight(-1); playing=false; return; }
+    highlight(i);
+    $('day-grid').children[i].scrollIntoView({behavior:'smooth',block:'nearest'});
+    let moved=false;
+    const go=()=>{ if(moved) return; moved=true; i++; setTimeout(step,500); };
+    if('speechSynthesis' in window){
+      try{ speechSynthesis.cancel(); const u=utter(DAYS[i].en); u.onend=go; speechSynthesis.speak(u); }catch(e){}
+    }
+    setTimeout(go, 2200); // 沒有語音或 onend 沒觸發時照樣往下走
+  };
+  step();
+}
+
+/* ===================== 出題 ===================== */
+let session=null, qStart=0;
+const R = () => day.prog[session.mode];
+const cur = () => session.qs[session.i];
+const keyOf = q => `${q.mode}|${q.d}`;
+
+function buildRound(mode){
+  const n = ROUND - day.prog[mode].length;
+  const review = errors.filter(e=>!e.fixed && e.mode===mode).sort((a,b)=>b.count-a.count).slice(0,MAX_REVIEW).map(e=>e.d);
+  const rest = shuffle([0,1,2,3,4,5,6].filter(d=>!review.includes(d)));
+  return shuffle(review.concat(rest).slice(0,n)).map(d=>({mode, d, review:review.includes(d)}));
+}
+// 四個選項：正解＋容易混淆的字＋隨機
+function optionDays(d){
+  const pool=[d].concat(CONFUSE[d]);
+  shuffle([0,1,2,3,4,5,6]).forEach(x=>{ if(pool.length<4 && !pool.includes(x)) pool.push(x); });
+  return shuffle(pool.slice(0,4));
+}
+
+function startSession(mode){
+  if(day.date!==todayKey()) day=newDay();
+  if(day.prog[mode].length>=ROUND) day.prog[mode]=[];
+  saveDay();
+  session={mode, qs:buildRound(mode), i:0, streak:0, stars:0};
+  show('quiz'); renderQ();
+}
+
+function renderQ(){
+  const q=cur(), d=DAYS[q.d];
+  $('q-type').textContent = MODES[q.mode].name + (q.review?'・複習':'');
+  $('q-count').textContent = `${R().length+1} / ${ROUND}`;
+  $('q-bar').style.width = (R().length/ROUND*100)+'%';
+  $('q-stars').textContent = '★'.repeat(session.stars);
+  const body=$('q-body'); body.innerHTML=''; body.classList.remove('pop'); void body.offsetWidth; body.classList.add('pop');
+  if(q.tries===1) body.appendChild(hintCard(q,d));
+  if(!q.seed) q.seed=Math.floor(Math.random()*2147483646)+1;
+  RNG=seeded(q.seed);   // 重試時選項位置不變
+  try{ RENDER[q.mode](q, body, d); } finally { RNG=Math.random; }
+  qStart=Date.now();
+}
+
+function hintCard(q, d){
+  const card=el('div',{class:'hintcard',role:'status'});
+  card.appendChild(artBox(d,'sm'));
+  const txt=el('div',{class:'txt'},`<b>再試一次</b><div>${d.tip}</div>${settings.sound?`<div class="small muted">諧音：${d.sound}</div>`:''}`);
+  if(q.mode==='listen' || q.mode==='aloud'){ const r=el('div',{class:'row'}); r.appendChild(speakBtn(d.en,'再聽一次')); txt.appendChild(r); }
+  card.appendChild(txt);
+  return card;
+}
+
+// 作答都經過這裡：太快→提醒；第一次錯→提示再試；其他→結束這題
+function answer(q, ok, given, opts={}){
+  if(!opts.parent && Date.now()-qStart < TOO_FAST){
+    const body=$('q-body');
+    body.querySelectorAll('button:not(.speak)').forEach(b=>b.disabled=true);
+    body.prepend(el('div',{class:'nudge',role:'status'},'先看清楚再按喔，這題不算分。'));
+    setTimeout(()=>{ if(session && cur() && !$('quiz').hidden) renderQ(); }, 1400);
+    return 'fast';
+  }
+  if(!ok && !q.tries){ q.tries=1; q.firstGiven=given; renderQ(); return 'retry'; }
+  finish(q, ok, given);
+  return 'done';
+}
+
+function finish(q, ok, given){
+  const d=DAYS[q.d], body=$('q-body');
+  body.querySelectorAll('button:not(.speak)').forEach(b=>b.disabled=true);
+  const res = ok ? (q.tries ? 'fix' : 'ok') : 'no';
+  R().push(res); saveDay();
+  logResult(q, res, given);
+  let star=false;
+  if(res!=='no'){ session.streak++; if(session.streak%3===0){ session.stars++; star=true; } } else session.streak=0;
+  $('q-stars').textContent = '★'.repeat(session.stars);
+  const fb=el('div',{class:'feedback '+(res==='no'?'no':'ok'),role:'status'});
+  const title = res==='ok' ? '答對了！' : res==='fix' ? '訂正成功！' : '沒關係，看一下正確答案';
+  fb.innerHTML = `<h3>${title}</h3>`;
+  const line=el('div',{class:'fbline'});
+  line.appendChild(artBox(d,'sm'));
+  line.appendChild(el('div',{},`<div class="fb-answer">${d.en}</div><div>${d.zh}・${d.src}</div>`));
+  fb.appendChild(line);
+  if(star) fb.appendChild(el('div',{class:'starline'},'★ 連續答對 3 題，得到一顆星！'));
+  const done = R().length>=ROUND || session.i>=session.qs.length-1;
+  const next=el('button',{class:'big',type:'button'}, done?'看結果':'下一題');
+  next.onclick=()=>{ session.i++; if(done) showResult(); else renderQ(); };
+  fb.appendChild(next);
+  body.appendChild(fb);
+  speak(d.en);
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function promptText(q){
+  const d=DAYS[q.d];
+  return {pic:`看圖：${d.zh}`, read:`看字：${d.en}`, listen:`聽音：${d.en}`, aloud:`念出：${d.en}`}[q.mode];
+}
+function logResult(q, res, given){
+  const key=keyOf(q);
+  let e=errors.find(x=>x.key===key);
+  if(q.tries || res==='no'){
+    if(!e){ e={key, mode:q.mode, d:q.d, prompt:promptText(q), answer:q.mode==='read'?DAYS[q.d].zh:DAYS[q.d].en, given:'', count:0, fixed:false}; errors.unshift(e); }
+    e.count++; e.given=(q.firstGiven ?? given) || '（沒有作答）'; e.fixed = res==='fix'; e.last=todayKey();
+  } else if(e){ e.fixed=true; e.last=todayKey(); }
+  if(errors.length>100) errors.length=100;
+  saveErrors();
+}
+
+// 選擇題
+function mcq(body, opts, correct, onPick){
+  const grid=el('div',{class:'options'});
+  opts.forEach(o=>{
+    const b=el('button',{class:'opt',type:'button'}, o.label);
+    b.dataset.v=o.value;
+    b.onclick=()=>{
+      const r=onPick(o);
+      if(r==='done'){
+        b.classList.add(o.value===correct?'right':'wrong');
+        if(o.value!==correct) [...grid.children].find(c=>c.dataset.v===correct)?.classList.add('right');
+      }
+    };
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+}
+
+const RENDER = {
+  pic(q, body, d){
+    const p=el('div',{class:'prompt'});
+    p.appendChild(artBox(d,'lg'));
+    p.appendChild(el('div',{class:'zhbig'},d.zh));
+    p.appendChild(el('div',{class:'ask'},'英文怎麼寫？選出來'));
+    body.appendChild(p);
+    const opts=optionDays(q.d).map(x=>({label:DAYS[x].en, value:String(x)}));
+    mcq(body, opts, String(q.d), o=>answer(q, o.value===String(q.d), o.label));
+  },
+  read(q, body, d){
+    const p=el('div',{class:'prompt'});
+    p.appendChild(el('div',{class:'enbig'},d.en));
+    p.appendChild(el('div',{class:'ask'},'這是星期幾？'));
+    body.appendChild(p);
+    const opts=optionDays(q.d).map(x=>({label:DAYS[x].zh, value:String(x)}));
+    mcq(body, opts, String(q.d), o=>answer(q, o.value===String(q.d), o.label));
+  },
+  listen(q, body, d){
+    const p=el('div',{class:'prompt'});
+    p.appendChild(el('div',{class:'ask'},'聽一聽，是哪一個字？'));
+    const r=el('div',{class:'row center'}); r.appendChild(speakBtn(d.en,'聽發音')); p.appendChild(r);
+    body.appendChild(p);
+    const opts=optionDays(q.d).map(x=>({label:DAYS[x].en, value:String(x)}));
+    mcq(body, opts, String(q.d), o=>answer(q, o.value===String(q.d), o.label));
+    setTimeout(()=>speak(d.en), 300);
+  },
+  aloud(q, body, d){
+    const p=el('div',{class:'prompt'});
+    p.appendChild(el('div',{class:'ask'},'把這個字大聲念出來'));
+    p.appendChild(el('div',{class:'enbig'},d.en));
+    body.appendChild(p);
+    const box=el('div',{class:'parentbox'},'<div class="small muted" style="margin-bottom:10px">家長按：</div>');
+    const r=el('div',{class:'row center'});
+    const yes=el('button',{class:'big teal',type:'button'},'念對了');
+    const no=el('button',{class:'ghost',type:'button'},'還不會');
+    yes.onclick=()=>answer(q,true,'念對了',{parent:true});
+    no.onclick=()=>answer(q,false,'還不會',{parent:true});
+    r.append(yes,no); box.appendChild(r); body.appendChild(box);
+  }
+};
+
+/* ===================== 頁面切換 ===================== */
+const VIEWS=['learn','practice','quiz','result','errors','settings'];
+function show(name){
+  VIEWS.forEach(v=>$(v).hidden = v!==name);
+  const navOf={learn:'learn',practice:'practice',quiz:'practice',result:'practice',errors:'errors',settings:'settings'};
+  ['learn','practice','errors','settings'].forEach(n=>$('nav-'+n).setAttribute('aria-current', navOf[name]===n?'true':'false'));
+  if(name==='practice') renderPractice();
+  if(name==='errors') renderErrors();
+  if(name!=='learn') highlight(-1);
+  window.scrollTo(0,0);
+}
+function dots(target, arr){
+  target.innerHTML='';
+  for(let i=0;i<ROUND;i++) target.appendChild(el('span',{class:'dot'+(arr[i]?' '+arr[i]:'')}));
+}
+function renderPractice(){
+  if(day.date!==todayKey()){ day=newDay(); saveDay(); }
+  const box=$('modes'); box.innerHTML='';
+  MODE_KEYS.forEach(m=>{
+    const M=MODES[m], arr=day.prog[m];
+    const row=el('div',{class:'mode'});
+    const info=el('div',{},`<h3>${M.name}</h3><div class="small muted">${M.desc}</div>`);
+    const dt=el('div',{class:'dots'}); dots(dt,arr); info.appendChild(dt);
+    const label = arr.length===0 ? '開始' : arr.length>=ROUND ? '再練一回' : '繼續';
+    const b=el('button',{class:M.color,type:'button'},label); b.onclick=()=>startSession(m);
+    row.append(info,b); box.appendChild(row);
+  });
+}
+function showResult(){
+  const arr=R(), good=arr.filter(r=>r!=='no').length;
+  $('r-title').textContent = good===ROUND ? '全部完成，太棒了！' : `完成一回，答對 ${good} 題`;
+  $('r-sub').textContent = session.stars ? `這回得到 ${session.stars} 顆星。` : '答錯的字下一回會再出現。';
+  dots($('r-dots'), arr);
+  show('result');
+}
+function renderErrors(){
+  const tb=$('e-body'); tb.innerHTML='';
+  $('e-empty').hidden = errors.length>0;
+  errors.forEach(e=>{
+    const tr=el('tr');
+    tr.innerHTML=`<td>${MODES[e.mode]?.name||''}</td><td>${e.prompt}</td><td>${e.given}</td><td>${e.answer}</td><td>${e.count}</td><td><span class="pill ${e.fixed?'fixed':'open'}">${e.fixed?'已訂正':'待練習'}</span></td>`;
+    tb.appendChild(tr);
+  });
+  resetClearZone();
+}
+function resetClearZone(){
+  const z=$('e-clear-zone'); z.innerHTML='';
+  if(!errors.length) return;
+  const b=el('button',{class:'ghost',type:'button'},'清除錯題紀錄');
+  b.onclick=()=>{
+    z.innerHTML='';
+    const c=el('div',{class:'confirm'},'<span>確定要清除全部錯題？</span>');
+    const y=el('button',{class:'ghost',type:'button'},'清除'); y.onclick=()=>{ errors=[]; saveErrors(); renderErrors(); };
+    const n=el('button',{class:'ghost',type:'button'},'取消'); n.onclick=resetClearZone;
+    c.append(y,n); z.appendChild(c);
+  };
+  z.appendChild(b);
+}
+
+/* ===================== 綁定 ===================== */
+$('nav-learn').onclick=()=>show('learn');
+$('nav-practice').onclick=()=>show('practice');
+$('nav-errors').onclick=()=>show('errors');
+$('nav-settings').onclick=()=>show('settings');
+$('r-home').onclick=()=>show('practice');
+$('r-again').onclick=()=>startSession(session.mode);
+$('play-all').onclick=playAll;
+$('print-cards').onclick=()=>window.print();
+$('s-rate').checked=settings.slow;
+$('s-rate').onchange=e=>{ settings.slow=e.target.checked; saveSettings(); };
+$('s-sound').checked=settings.sound;
+$('s-sound').onchange=e=>{ settings.sound=e.target.checked; saveSettings(); };
+$('s-test').onclick=()=>speak('Sunday, Monday, Tuesday');
+$('s-reset-day').onclick=()=>{ day=newDay(); saveDay(); $('s-reset-day').textContent='已重設'; };
+renderLearn();
+</script>
+</body>
+</html>
