@@ -1,0 +1,17 @@
+[
+  {
+    "name": "自然單字練習",
+    "file": "index.html",
+    "type": "words",
+    "tooFast": 1000,
+    "stableRetry": false,
+    "keys": ["kid2_settings", "kid2_errors", "kid2_day2"]
+  },
+  {
+    "name": "星期認讀",
+    "file": "weekdays/index.html",
+    "type": "days",
+    "tooFast": 1000,
+    "keys": ["kid2_wk_day", "kid2_wk_errors", "kid2_wk_settings"]
+  }
+]
